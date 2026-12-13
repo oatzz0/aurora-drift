@@ -1,0 +1,51 @@
+import {chromium} from 'playwright-core'
+import {pathToFileURL} from 'node:url'
+import assert from 'node:assert/strict'
+import {mkdir} from 'node:fs/promises'
+await mkdir('tests/shots',{recursive:true})
+const b=await chromium.launch({channel:process.env.CHANNEL||'chrome'})
+try{
+const p=await b.newPage({viewport:{width:1280,height:720}})
+const errors=[]
+p.on('pageerror',e=>errors.push(e.message))
+p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+await p.context().setOffline(true)
+await p.goto(pathToFileURL('tests/qa.html').href)
+const key=k=>p.keyboard.press(k), wait=t=>p.waitForTimeout(t)
+const shot=n=>p.screenshot({path:'tests/shots/'+n+'.jpg',quality:94})
+await p.click('#start')
+await p.waitForSelector('body[data-scene=play]')
+await key('2')
+await p.keyboard.down('Shift')
+await wait(680)
+await shot('boost')
+const locked=()=>p.evaluate(()=>document.pointerLockElement===qa.canv)
+assert(await locked())
+assert(await p.evaluate(()=>qa.scene.getObjectByName('Nitro').visible))
+const yaw=()=>p.evaluate(()=>qa.camera.rotation.y)
+const before=await yaw()
+await p.mouse.move(720,350)
+await p.mouse.move(860,295,{steps:8})
+await wait(220)
+assert(Math.abs(before-await yaw())>.05)
+await shot('boost-side')
+await key('3')
+await wait(1050)
+await shot('boost-air')
+await p.keyboard.up('Shift')
+await key('Alt')
+await wait(700)
+assert(!await locked())
+assert(!await p.evaluate(()=>qa.scene.getObjectByName('Nitro').visible))
+await p.click('#help')
+await shot('mixer')
+await p.click('#resume');await wait(300);assert(await locked());await key('Alt');await wait(150);await p.mouse.click(600,300);await wait(300);assert(await locked());await key('o');await p.waitForSelector('#guide')
+for(const [id,val] of [['musicVol',11],['fxVol',58],['totalVol',77],['sensitivity',120]]){
+  await p.locator('#'+id).evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input'))},val)
+}
+await p.reload()
+await p.waitForSelector('body[data-scene=home]')
+for(const [id,val] of [['musicVol',11],['fxVol',58],['totalVol',77],['sensitivity',120]])assert.equal(await p.locator('#'+id).inputValue(),String(val))
+assert.deepEqual(errors,[])
+console.log('Settings persisted, jets retracted and no JS or shader errors')
+}finally{await b.close()}

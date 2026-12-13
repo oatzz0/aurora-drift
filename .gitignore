@@ -1,0 +1,9 @@
+node_modules/
+tests/qa.html
+tests/shots/
+tests/*.webm
+/*.mp4
+*.zip
+.env
+.env.*
+!.env.example

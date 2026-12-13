@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#071c35">
+<title>极夜漫游 · Aurora Drift</title>
+<style>/*CSS*/</style>
+</head>
+<body data-scene="loading">
+<canvas id="world"></canvas>
+<div id="launchWarning" aria-hidden="true" hidden></div>
+<div id="loading"><i></i><span>正在唤醒冰原</span></div>
+<div id="home">
+  <div id="title">
+    <div class="kicker"><span></span>AURORA DRIFT</div>
+    <h1>极夜漫游</h1>
+    <button id="start"><i data-icon="play"></i><span>点击启程</span><i data-icon="arrow"></i></button>
+  </div>
+  <div id="location"><i data-icon="mountain"></i>78°13′ N &nbsp; 15°38′ E <b></b> −27°C</div>
+</div>
+<div id="game">
+  <button id="objective" title="打开冰原地图 (M)">
+    <span class="glyph" data-icon="mountain"></span>
+    <span><small><span id="goal">冰原考察</span>　 <span id="count">00 / 06</span></small><strong id="destination"></strong></span>
+  </button>
+  <div id="compass"><canvas id="ruler" width="800" height="92"></canvas><div></div></div>
+  <div id="pin"><b></b><span></span></div>
+  <div id="scanFx"><div class="line"></div></div>
+  <div id="message"><small></small><strong></strong><span></span></div>
+  <div id="context"></div>
+  <div id="hazard" hidden>
+    <i data-icon="shield"></i><div><b></b><span></span></div><strong></strong><em></em>
+  </div>
+  <div id="instruments">
+    <div id="turbo" hidden><span></span><strong></strong><i></i></div>
+    <div id="alt"></div>
+    <div class="digits"><b id="speed">000</b><span id="gear"></span></div>
+    <div class="units"><span>KM/H</span><span id="odo"></span></div>
+    <div id="charge"><i></i></div>
+    <div class="units"><span>BOOST</span><span id="percent">100%</span></div>
+  </div>
+  <div id="modes">
+    <div id="lineup">
+      <button data-mode="1"><i data-icon="cruise"></i>巡游<kbd>1</kbd></button>
+      <button data-mode="2"><i data-icon="car"></i>驾驶<kbd>2</kbd></button>
+      <button data-mode="4"><i data-icon="fly"></i>飞行<kbd>3</kbd></button>
+      <button data-mode="5" aria-label="静默防御" title="自动停车并开启静默防御"><i data-icon="shield"></i>静默<kbd>4</kbd></button>
+    </div>
+    <div id="timebar"><button id="retry">重回上一门 <kbd>R</kbd></button><b id="timer"></b><button id="quit">退出计时 <kbd>T</kbd></button></div>
+    <div id="tips"></div>
+  </div>
+  <div id="navigator">
+    <button id="radar" title="地图与档案 (M)" aria-label="打开地图">
+      <canvas width="600" height="396"></canvas>
+      <span><i data-icon="map"></i>地图 <kbd>M</kbd></span>
+    </button>
+    <button id="scanner" aria-pressed="false" aria-keyshortcuts="U" title="开启或关闭扫描 (U)">
+      <i data-icon="scan"></i><span>扫描</span><kbd>U</kbd>
+    </button>
+  </div>
+  <div id="mobile">
+    <div class="left">
+      <button data-hold="ArrowLeft" data-icon="left" aria-label="左转"></button><button data-hold="ArrowRight" data-icon="right" aria-label="右转"></button>
+    </div>
+    <div class="right">
+      <div id="elevators"><button data-hold="KeyE" data-icon="up" aria-label="升高"></button><button data-hold="KeyQ" data-icon="down" aria-label="降低"></button></div>
+      <button data-hold="ShiftLeft" data-icon="bolt" aria-label="加速"></button><button data-hold="ArrowDown" data-icon="down" aria-label="刹车或倒车"></button><button data-hold="ArrowUp" data-icon="up" aria-label="前进"></button>
+    </div>
+  </div>
+</div>
+<div id="toolbar">
+  <button id="trial" data-icon="timer" title="追光计时 (T)"></button>
+  <button id="photo" data-icon="photo" title="摄影 (P)"></button>
+  <button id="sound" data-icon="volume" title="声音 (V)"></button>
+  <button id="full" data-icon="full" title="全屏 (F)"></button>
+  <button id="help" data-icon="help" title="操作与设置 (Esc)"></button>
+</div>
+<div id="panel" hidden>
+ <section>
+   <button id="close" data-icon="close" title="关闭 (Esc)"></button>
+   <div id="guide">
+    <small class="eyebrow">AURORA DRIFT　 /　 07</small>
+    <h2>探索冰原</h2>
+    <p>巡游时自动开启扫描，按 U 可随时开关。靠近信号源 95 米内可收集冰原回声。暴风雪中，冰雹来临前 3 秒按 4 避险，巡游会自动防御。超级加速蓄力 2 秒后只松开空格，提前松开或先松开其他组合键都会取消蓄力。</p>
+    <div class="helpgrid">
+      <div><span>前进 / 倒车</span><b>W S　或　↑ ↓</b></div>
+      <div><span>转向</span><b>A D　或　← →</b></div>
+      <div><span>超级加速（满氮气）</span><b>A + W + D + Shift + 空格</b></div>
+      <div><span>切换天气 / 冰雹防御</span><b>B　/　4</b></div>
+      <div><span>加速 / 手刹 / 烧胎</span><b>Shift / 空格 / W + 空格</b></div>
+      <div><span>飞升 / 降低</span><b>E　/　Q</b></div>
+      <div><span>巡游 / 驾驶</span><b>1　/　2</b></div>
+      <div><span>飞行 / 静默（自动停车）</span><b>3　/　4</b></div>
+      <div><span>开启 / 关闭扫描</span><b>U</b></div>
+      <div><span>地图 / 摄影</span><b>M　/　P</b></div>
+      <div><span>切换视角 / 环顾</span><b>C　/　移动鼠标</b></div>
+      <div><span>脱困 / 回营</span><b>R　/　Home</b></div>
+      <div><span>声音 / 全屏</span><b>V　/　F</b></div>
+      <div><span>释放鼠标 / 环顾</span><b>右键或 Alt / 点击画面</b></div>
+      <div><span>追光计时</span><b>T</b></div>
+      <div><span>隐藏 / 恢复界面</span><b>H</b></div><div><span>音量与设置</span><b>O</b></div>
+    </div>
+    <div id="mixer">
+      <label>总音量<input type="range" id="totalVol" min="0" max="100"><output></output></label>
+      <label>音乐<input type="range" id="musicVol" min="0" max="100"><output></output></label>
+      <label>音效<input type="range" id="fxVol" min="0" max="100"><output></output></label>
+      <label>鼠标灵敏度<input type="range" id="sensitivity" min="10" max="200"><output></output></label>
+    </div>
+    <div id="choices">
+      <button id="mouseMode"></button><button id="quality"></button><button id="night"></button><button id="weather"></button><button id="camera"></button>
+    </div>
+    <div class="actions"><button id="resume" class="primary">继续漫游</button><button id="rescue">车辆脱困</button><button id="returnHome">返回封面</button></div>
+   </div>
+   <div id="brief">
+    <small class="eyebrow">AURORA SPRINT　 /　 16 GATES</small>
+    <h2 id="trialTitle">追光计时</h2>
+    <div id="best"></div>
+    <p>从营地出发，依次穿过 16 道光环。第 7 道门后自动起飞，按 E 上升、Q 下降，对准空中的光环。</p>
+    <p>按 Shift 冲刺，空格刹车。错过光环可以掉头，也可以按 R 回到上一门，计时继续。</p>
+    <div class="actions"><button class="primary" id="raceStart">开始计时</button><button id="free">返回漫游</button></div>
+   </div>
+   <div id="chart">
+    <div class="eyebrow">POLAR ATLAS　 /　考察 <span id="total"></span></div>
+    <div id="atlasHead"><h2>冰原地图</h2>
+      <button id="overview">全境</button><button id="locate">我的位置</button><button id="stuntView">特技区</button>
+      <button id="less" aria-label="缩小地图">−</button><button id="more" aria-label="放大地图">＋</button>
+    </div>
+    <div id="chartbody">
+      <div id="map"><canvas width="1000" height="1000"></canvas></div>
+      <div id="log">
+        <div id="layers"><button data-type="all">全部</button><button data-type="landmark">地标</button><button data-type="village">村落</button><button data-type="site">考察</button></div>
+        <div id="stations"></div>
+        <div id="notes"></div>
+        <div class="actions"><button class="primary" id="autopilot">巡游前往</button><button id="mark">设为目标</button></div>
+      </div>
+    </div>
+    <p id="legend"><b>H</b> 中央高塔 · 飞至 60 米以上，按 2 降落　 <b>»</b> 飞跃跳台　 <em>━</em> 雪道　 <span>滚轮缩放 · 拖动地图</span></p>
+   </div>
+ </section>
+</div>
+<div id="studio" hidden>
+  <div class="frame"></div>
+  <div id="phototips">拖动环顾　·　滚轮或双指缩放　·　H 隐藏界面</div>
+  <div class="actions">
+    <button id="togglecar" data-icon="car" title="显示或隐藏车辆"></button>
+    <button id="shot" title="保存照片 (空格)"></button>
+    <button id="exitphoto" data-icon="close" title="退出摄影 (Esc)"></button>
+  </div>
+</div>
+<div id="flash"></div>
+<script>/*JS*/</script>
+</body>
+</html>

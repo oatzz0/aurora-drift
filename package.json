@@ -1,0 +1,16 @@
+{
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.0",
+    "three": "^0.180.0"
+  },
+  "name": "aurora-drift",
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tests/sim.mjs && node tests/aero-motion.mjs && node tests/storm.mjs",
+    "browser": "node build.mjs --test && node tests/browser.mjs",
+    "touch": "node tests/touch.mjs"
+  }
+}
